@@ -1,0 +1,39 @@
+@model VeterinerKlinigi.Web.Models.Klinik
+
+@{
+    ViewData["Title"] = "Klinik Düzenle";
+}
+
+<h2>Klinik Düzenle</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label">Klinik Adı</label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Adres" class="form-label">Adres</label>
+                <input asp-for="Adres" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Telefon" class="form-label">Telefon</label>
+                <input asp-for="Telefon" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="CalismaSaatleri" class="form-label">Çalışma Saatleri</label>
+                <input asp-for="CalismaSaatleri" class="form-control" />
+            </div>
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
