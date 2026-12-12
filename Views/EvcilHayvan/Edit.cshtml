@@ -1,0 +1,49 @@
+@model VeterinerKlinigi.Web.Models.EvcilHayvan
+
+@{
+    ViewData["Title"] = "Evcil Hayvan Düzenle";
+}
+
+<h2>Evcil Hayvan Düzenle</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label">Ad</label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Tur" class="form-label">Tür</label>
+                <input asp-for="Tur" class="form-control" />
+                <span asp-validation-for="Tur" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Irk" class="form-label">Irk</label>
+                <input asp-for="Irk" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="DogumTarihi" class="form-label">Doğum Tarihi</label>
+                <input asp-for="DogumTarihi" class="form-control" type="date" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Kilo" class="form-label">Kilo (kg)</label>
+                <input asp-for="Kilo" class="form-control" type="number" step="0.1" />
+                <span asp-validation-for="Kilo" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Yeni Fotoğraf (İsteğe Bağlı)</label>
+                <input type="file" name="fotograf" class="form-control" accept="image/*" />
+            </div>
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

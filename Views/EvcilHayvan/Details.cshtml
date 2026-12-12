@@ -1,0 +1,69 @@
+@model VeterinerKlinigi.Web.Models.EvcilHayvan
+
+@{
+    ViewData["Title"] = Model.Ad + " - Detaylar";
+}
+
+<h2>@Model.Ad (@Model.Tur)</h2>
+<hr />
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        @if (!string.IsNullOrEmpty(Model.FotografYolu))
+        {
+            <img src="@Model.FotografYolu" alt="@Model.Ad" class="img-fluid rounded mb-3" style="max-height:250px;" />
+        }
+        <ul class="list-group">
+            <li class="list-group-item"><strong>Irk:</strong> @Model.Irk</li>
+            <li class="list-group-item"><strong>Doğum Tarihi:</strong> @Model.DogumTarihi.ToShortDateString()</li>
+            <li class="list-group-item"><strong>Kilo:</strong> @Model.Kilo kg</li>
+        </ul>
+    </div>
+    <div class="col-md-8">
+        <h4>Aşı Kayıtları</h4>
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr>
+                    <th>Aşı Adı</th>
+                    <th>Yapıldığı Tarih</th>
+                    <th>Sonraki Doz</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var asi in Model.AsiKayitlari)
+                {
+                    <tr>
+                        <td>@asi.AsiAdi</td>
+                        <td>@asi.YapildigiTarih.ToShortDateString()</td>
+                        <td>@(asi.SonrakiDozTarihi?.ToShortDateString() ?? "-")</td>
+                        <td>
+                            <form asp-controller="AsiKaydi" asp-action="Delete" asp-route-id="@asi.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <h5 class="mt-4">Yeni Aşı Kaydı Ekle</h5>
+        <form asp-controller="AsiKaydi" asp-action="Create" method="post" class="row g-2">
+            <input type="hidden" name="EvcilHayvanId" value="@Model.Id" />
+            <div class="col-md-4">
+                <input type="text" name="AsiAdi" class="form-control" placeholder="Aşı Adı" required />
+            </div>
+            <div class="col-md-3">
+                <input type="date" name="YapildigiTarih" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+                <input type="date" name="SonrakiDozTarihi" class="form-control" title="Sonraki Doz Tarihi" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100">Ekle</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
