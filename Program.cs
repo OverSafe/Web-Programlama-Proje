@@ -21,6 +21,7 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 .AddDefaultTokenProviders();
 
 // Add services to the container.
+builder.Services.AddScoped<VeterinerKlinigi.Web.Services.RandevuService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
