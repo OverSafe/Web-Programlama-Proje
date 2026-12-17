@@ -1,7 +1,7 @@
 # Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-* **Öğrenci Numarası / Adı Soyadı:** [ÖĞRENCİ NUMARANIZ] - [ADINIZ SOYADINIZ]
-* **Ders Grubu:** [DERS GRUBUNUZ]
+* **Öğrenci Numarası / Adı Soyadı:** B241210008 - AYBERK GÜNAL
+* **Ders Grubu:** 1-A
 * **GitHub Bağlantısı:** https://github.com/OverSafe/Web-Programlama-Proje
 
 ## Proje Hakkında
