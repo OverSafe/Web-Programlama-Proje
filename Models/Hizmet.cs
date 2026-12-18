@@ -23,5 +23,7 @@ namespace VeterinerKlinigi.Web.Models
 
         public int KlinikId { get; set; }
         public Klinik? Klinik { get; set; }
+
+        public ICollection<Veteriner> Veterinerler { get; set; } = new List<Veteriner>();
     }
 }

@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "MCP Erişim Anahtarı";
+}
+
+<h2>MCP Sunucusu Erişim Token'ı</h2>
+<hr />
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+
+<div class="card col-md-8">
+    <div class="card-body">
+        <p>MCP istemcisinden (Claude Desktop, VS Code veya MCP Inspector) <code>/mcp</code> ucuna bağlanırken aşağıdaki <strong>Bearer Token</strong> değerini kullanabilirsiniz:</p>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Authorization Header</label>
+            <input type="text" class="form-control font-monospace" value="Bearer @ViewBag.McpToken" readonly />
+        </div>
+        <form asp-action="McpTokenYenile" method="post">
+            <button type="submit" class="btn btn-warning">Token Yenile</button>
+        </form>
+    </div>
+</div>

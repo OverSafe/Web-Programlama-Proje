@@ -15,6 +15,7 @@
             <th>Ad Soyad</th>
             <th>Klinik</th>
             <th>Uzmanlık Alanı</th>
+            <th>Verebildiği Hizmetler</th>
             <th>Müsaitlik Saatleri</th>
             <th>İşlemler</th>
         </tr>
@@ -26,6 +27,19 @@
                 <td>@item.AdSoyad</td>
                 <td>@item.Klinik?.Ad</td>
                 <td>@item.UzmanlikAlani</td>
+                <td>
+                    @if (item.Hizmetler.Any())
+                    {
+                        foreach (var h in item.Hizmetler)
+                        {
+                            <span class="badge bg-info text-dark me-1">@h.Ad</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted">Tüm Hizmetler</span>
+                    }
+                </td>
                 <td>@item.MusaitlikBaslangic.ToString(@"hh\:mm") - @item.MusaitlikBitis.ToString(@"hh\:mm")</td>
                 <td>
                     <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>

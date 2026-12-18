@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -87,6 +88,43 @@ namespace VeterinerKlinigi.Web.Controllers
         {
             await _signInManager.SignOutAsync();
             return RedirectToAction("Index", "Home");
+        }
+
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
+        [Authorize]
+        public async Task<IActionResult> McpToken()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Challenge();
+
+            var token = await _userManager.GetAuthenticationTokenAsync(user, "Mcp", "ApiToken");
+            if (string.IsNullOrEmpty(token))
+            {
+                token = Guid.NewGuid().ToString("N");
+                await _userManager.SetAuthenticationTokenAsync(user, "Mcp", "ApiToken", token);
+            }
+
+            ViewBag.McpToken = token;
+            return View();
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> McpTokenYenile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Challenge();
+
+            var yeniToken = Guid.NewGuid().ToString("N");
+            await _userManager.SetAuthenticationTokenAsync(user, "Mcp", "ApiToken", yeniToken);
+
+            TempData["Mesaj"] = "Yeni MCP token oluşturuldu.";
+            return RedirectToAction(nameof(McpToken));
         }
     }
 }

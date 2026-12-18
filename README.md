@@ -5,14 +5,24 @@
 * **GitHub Bağlantısı:** https://github.com/OverSafe/Web-Programlama-Proje
 
 ## Proje Hakkında
-Bu proje, Web Programlama dersi 2026-2027 Güz Dönemi proje ödevi kapsamında ASP.NET Core MVC kullanılarak geliştirilmiştir. Sistem; veteriner kliniklerinin sunduğu hizmetleri, veteriner hekimlerin uzmanlık alanları ve müsaitlik saatlerini, evcil hayvanların aşı ve muayene geçmişini ve randevu süreçlerini yönetmektedir. Ayrıca yapay zekâ asistanlarının doğrudan veri sorgulayıp randevu oluşturabilmesi için bir **MCP (Model Context Protocol)** sunucusu içermektedir.
+Bu proje, Web Programlama dersi 2026-2027 Güz Dönemi proje ödevi kapsamında ASP.NET Core MVC kullanılarak geliştirilmiştir. Sistem; veteriner kliniklerinin sunduğu hizmetleri, veteriner hekimlerin uzmanlık alanları ve verebildikleri hizmetleri, müsaitlik saatlerini, evcil hayvanların aşı ve muayene geçmişini ve randevu süreçlerini yönetmektedir. Ayrıca yapay zekâ asistanlarının doğrudan veri sorgulayıp randevu oluşturabilmesi için yetkilendirme korumalı bir **MCP (Model Context Protocol)** sunucusu içermektedir.
 
 ## Kullanılan Teknolojiler
-- ASP.NET Core MVC (.NET)
-- Entity Framework Core (Code First) & SQLite
+- ASP.NET Core MVC (`net8.0`)
+- Entity Framework Core (Code First, Migration, LINQ) & SQLite
 - ASP.NET Core Identity (Rol bazlı yetkilendirme: `Admin`, `Veteriner`, `Uye`)
 - Bootstrap 5 & jQuery Validation
-- `ModelContextProtocol.AspNetCore` (MCP Sunucusu)
+- `ModelContextProtocol.AspNetCore` (MCP C# SDK)
+
+## Varsayılan Kullanıcı Hesapları (Seed)
+Uygulama ilk kez çalıştırıldığında otomatik migration uygulanır ve aşağıdaki örnek hesaplar/veriler oluşturulur:
+
+| Rol | E-posta | Şifre | Açıklama |
+| :--- | :--- | :--- | :--- |
+| `Admin` | `b241210008@sakarya.edu.tr` | `sau` | Tüm klinik, hizmet, veteriner, randevu ve rapor yönetimi |
+| `Veteriner` | `veteriner@sakarya.edu.tr` | `sau` | Dr. Ahmet Yılmaz — kendi randevularını onaylama/reddetme ve muayene notu girme |
+| `Veteriner` | `veteriner2@sakarya.edu.tr` | `sau` | Dr. Zeynep Kaya — kendi randevularını yönetme |
+| `Uye` | `uye@sakarya.edu.tr` | `sau` | Hayvan sahibi (örnek evcil hayvan: Pamuk) |
 
 ## Veritabanı Modeli (ER Diyagramı)
 
@@ -20,6 +30,7 @@ Bu proje, Web Programlama dersi 2026-2027 Güz Dönemi proje ödevi kapsamında 
 erDiagram
     Klinik ||--o{ Hizmet : sunar
     Klinik ||--o{ Veteriner : calistirir
+    Veteriner }o--o{ Hizmet : verebilir
     EvcilHayvan ||--o{ AsiKaydi : sahiptir
     EvcilHayvan ||--o{ Randevu : alir
     Veteriner ||--o{ Randevu : bakar
@@ -35,6 +46,7 @@ erDiagram
     Hizmet {
         int Id PK
         string Ad
+        string Aciklama
         int SureDakika
         decimal Ucret
         int KlinikId FK
@@ -45,6 +57,7 @@ erDiagram
         string UzmanlikAlani
         time MusaitlikBaslangic
         time MusaitlikBitis
+        string UserId
         int KlinikId FK
     }
     EvcilHayvan {
@@ -54,6 +67,7 @@ erDiagram
         string Irk
         date DogumTarihi
         double Kilo
+        string FotografYolu
         string SahipId
     }
     AsiKaydi {
@@ -77,14 +91,33 @@ erDiagram
 ```
 
 ## REST API Uçları
+Tüm iş kuralları MVC, REST API ve MCP katmanlarında ortak olarak `Services/RandevuService.cs` içerisinde tanımlanmıştır.
 
-| Metot | Uç Nokta | Açıklama |
-| :--- | :--- | :--- |
-| `GET` | `/api/rapor/veterinerler` | Tüm veteriner hekimleri DTO olarak listeler. |
-| `GET` | `/api/rapor/asilar/{hayvanId}` | Belirtilen evcil hayvanın aşı geçmişini ve yaklaşan aşılarını döner. |
-| `GET` | `/api/rapor/ciro` | Hizmet türüne göre randevu sayısı ve toplam ciro raporunu döner. |
+| Metot | Uç Nokta | Yetki | Açıklama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/rapor/veterinerler` | Herkese açık | Tüm veteriner hekimleri ve verebildikleri hizmetleri DTO olarak listeler (`200 OK`). |
+| `GET` | `/api/rapor/uygun-saatler?hizmetId=1&tarih=2026-12-21` | Herkese açık | Seçilen hizmet ve tarih için uygun hekimleri ve boş saatleri döner (`200 OK` / `400` / `404`). |
+| `GET` | `/api/rapor/asilar/{hayvanId}` | Giriş / Bearer Token | Belirtilen evcil hayvanın aşı geçmişini ve yaklaşan aşılarını döner (`200 OK` / `401` / `403` / `404`). |
+| `GET` | `/api/rapor/ciro` | `Admin`, `Veteriner` | Hizmet türüne göre randevu sayısı ve toplam ciro raporunu döner (`200 OK` / `401` / `403`). |
+| `POST` | `/api/rapor/randevu` | Giriş / Bearer Token | Çakışma kontrolü yaparak `Bekliyor` durumunda randevu oluşturur (`201 Created` / `400` / `403` / `404`). |
 
-**Örnek İstek:**
+**Örnek İstek 1 (Hizmete Göre Uygun Saatler):**
+`GET /api/rapor/uygun-saatler?hizmetId=1&tarih=2026-12-21`
+
+**Örnek Cevap (200 OK):**
+```json
+[
+  {
+    "veterinerId": 1,
+    "veterinerAdSoyad": "Dr. Ahmet Yılmaz",
+    "uzmanlikAlani": "Küçük Hayvan ve Cerrahi",
+    "calismaSaatleri": "09:00 - 17:00",
+    "bosSaatler": ["09:00", "09:30", "10:30", "11:00"]
+  }
+]
+```
+
+**Örnek İstek 2 (Hizmet Bazlı Ciro Raporu):**
 `GET /api/rapor/ciro`
 
 **Örnek Cevap (200 OK):**
@@ -92,22 +125,36 @@ erDiagram
 [
   {
     "hizmetAdi": "Genel Muayene",
-    "randevuSayisi": 4,
-    "toplamCiro": 2000.00
+    "randevuSayisi": 1,
+    "toplamCiro": 500
   }
 ]
 ```
 
-## MCP (Model Context Protocol) Araçları
-Uygulama `/mcp` adresi üzerinden yetkilendirme korumalı MCP sunucusu sunar ve MVC/API ile aynı `RandevuService` katmanını kullanır:
+## MCP (Model Context Protocol) Sunucusu
+Uygulama `/mcp` adresi üzerinden yetkilendirme korumalı MCP sunucusu sunar.
 
-1. `uygun_saatler(hizmetId, tarih)` — Belirli bir tarihte hekimlerin müsaitlik ve dolu saatlerini listeler.
-2. `asi_takvimi(hayvanAdi)` — Giriş yapan kullanıcının evcil hayvanına ait aşı geçmişini ve yaklaşan dozları döner.
-3. `randevu_olustur(evcilHayvanId, veterinerId, hizmetId, tarihSaat)` — Çakışma kontrolü yaparak `Bekliyor` durumunda yeni randevu oluşturur.
+### Yetkilendirme
+1. Uygulamaya giriş yaptıktan sonra üst menüdeki **MCP Token** (`/Account/McpToken`) sayfasından kişisel Bearer token'ınızı alın.
+2. MCP Inspector veya uyumlu bir MCP istemcisinde Streamable HTTP bağlantısı için:
+   - **URL:** `http://localhost:5161/mcp` (veya HTTPS portu)
+   - **Header:** `Authorization: Bearer <TOKEN>`
+
+### Sunulan Araçlar
+1. `uygun_saatler(hizmetId, tarih)` — Belirli bir tarihte seçilen hizmet için uygun hekimleri ve boş saatleri listeler.
+2. `asi_takvimi(hayvanAdi)` — Yalnızca oturum açmış kullanıcının kendi evcil hayvanına ait aşı geçmişini ve yaklaşan dozları döner.
+3. `randevu_olustur(evcilHayvanId, veterinerId, hizmetId, tarihSaat)` — Sahiplik ve çakışma kontrolü yaparak `Bekliyor` durumunda yeni randevu oluşturur.
 
 ## Ekran Görüntüleri
-*(Uygulamayı çalıştırdıktan sonra aldığınız ekran görüntülerini ve MCP Inspector test görselini buraya ekleyebilirsiniz.)*
 
-- Ana Sayfa / Randevu Alma Ekranı
-- Admin Paneli (Klinik / Hizmet / Veteriner Yönetimi)
-- MCP Inspector Araç Çağrısı Ekran Görüntüsü
+### Ana Sayfa
+![Ana Sayfa](screenshots/01_anasayfa.png)
+
+### Admin Paneli - Veteriner Hekim Yönetimi
+![Veteriner Hekimler](screenshots/02_admin_veterinerler.png)
+
+### Randevu Oluşturma ve REST API Uygun Saat Sorgulama
+![Randevu Al](screenshots/03_randevu_olustur.png)
+
+### MCP Inspector Test Ekran Görüntüsü
+*(Teslim öncesi MCP Inspector arayüzünden `/mcp` bağlantısı ve `asi_takvimi` / `randevu_olustur` araç çağrısının ekran görüntüsünü alıp bu bölüme ekleyiniz.)*

@@ -1,0 +1,25 @@
+@model VeterinerKlinigi.Web.Models.Randevu
+
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<h2>Randevu Detayı</h2>
+<hr />
+
+<div class="card col-md-6">
+    <div class="card-body">
+        <p><strong>Evcil Hayvan:</strong> @Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Tur)</p>
+        <p><strong>Hizmet:</strong> @Model.Hizmet?.Ad</p>
+        <p><strong>Veteriner Hekim:</strong> @Model.Veteriner?.AdSoyad (@Model.Veteriner?.UzmanlikAlani)</p>
+        <p><strong>Tarih / Saat:</strong> @Model.TarihSaat.ToString("dd.MM.yyyy HH:mm")</p>
+        <p><strong>Süre:</strong> @Model.SureDakika dakika</p>
+        <p><strong>Ücret:</strong> @Model.ToplamUcret.ToString("N2") TL</p>
+        <p><strong>Durum:</strong> @Model.Durum</p>
+        <p><strong>Muayene Notu:</strong> @(Model.MuayeneNotu ?? "Henüz girilmedi")</p>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+</div>

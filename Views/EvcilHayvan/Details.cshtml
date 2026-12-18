@@ -38,6 +38,7 @@
                         <td>@asi.YapildigiTarih.ToShortDateString()</td>
                         <td>@(asi.SonrakiDozTarihi?.ToShortDateString() ?? "-")</td>
                         <td>
+                            <a asp-controller="AsiKaydi" asp-action="Edit" asp-route-id="@asi.Id" class="btn btn-sm btn-warning">Düzenle</a>
                             <form asp-controller="AsiKaydi" asp-action="Delete" asp-route-id="@asi.Id" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                             </form>

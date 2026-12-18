@@ -1,0 +1,39 @@
+@model VeterinerKlinigi.Web.Models.Randevu
+
+@{
+    ViewData["Title"] = "Randevu Düzenle";
+}
+
+<h2>Randevu Düzenle</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label class="form-label">Evcil Hayvan</label>
+                <input type="text" class="form-control" value="@Model.EvcilHayvan?.Ad" disabled />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Hizmet</label>
+                <select name="hizmetId" asp-items="ViewBag.Hizmetler" class="form-select" required></select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Veteriner Hekim</label>
+                <select name="veterinerId" asp-items="ViewBag.Veterinerler" class="form-select" required></select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Tarih ve Saat</label>
+                <input type="datetime-local" name="tarihSaat" class="form-control" value="@Model.TarihSaat.ToString("yyyy-MM-ddTHH:mm")" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

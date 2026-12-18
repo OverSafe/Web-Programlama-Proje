@@ -15,22 +15,88 @@
             </div>
             <div class="mb-3">
                 <label class="form-label">Hizmet</label>
-                <select name="hizmetId" asp-items="ViewBag.Hizmetler" class="form-select" required></select>
+                <select id="hizmetSelect" name="hizmetId" asp-items="ViewBag.Hizmetler" class="form-select" required></select>
             </div>
             <div class="mb-3">
                 <label class="form-label">Veteriner Hekim</label>
-                <select name="veterinerId" asp-items="ViewBag.Veterinerler" class="form-select" required></select>
+                <select id="veterinerSelect" name="veterinerId" asp-items="ViewBag.Veterinerler" class="form-select" required></select>
             </div>
             <div class="mb-3">
                 <label class="form-label">Tarih ve Saat</label>
-                <input type="datetime-local" name="tarihSaat" class="form-control" required />
+                <input id="tarihSaatInput" type="datetime-local" name="tarihSaat" class="form-control" required />
             </div>
             <button type="submit" class="btn btn-success">Randevu Oluştur</button>
             <a asp-action="Index" class="btn btn-secondary">İptal</a>
         </form>
     </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Müsait Hekim ve Saatleri Gör (REST API)</div>
+            <div class="card-body">
+                <div class="input-group mb-3">
+                    <input type="date" id="kontrolTarih" class="form-control" value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                    <button type="button" id="saatleriGetirBtn" class="btn btn-outline-primary">Uygun Saatleri Getir</button>
+                </div>
+                <div id="uygunSaatSonuc" class="small text-muted">
+                    Hizmet ve tarih seçip "Uygun Saatleri Getir" butonuna tıklayarak boş saatleri görebilirsiniz.
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.getElementById("saatleriGetirBtn").addEventListener("click", async function () {
+            const hizmetId = document.getElementById("hizmetSelect").value;
+            const tarih = document.getElementById("kontrolTarih").value;
+            const sonucDiv = document.getElementById("uygunSaatSonuc");
+
+            if (!hizmetId || !tarih) {
+                sonucDiv.innerHTML = "<span class='text-danger'>Lütfen hizmet ve tarih seçiniz.</span>";
+                return;
+            }
+
+            sonucDiv.innerHTML = "Yükleniyor...";
+            try {
+                const resp = await fetch(`/api/rapor/uygun-saatler?hizmetId=${hizmetId}&tarih=${tarih}`);
+                if (!resp.ok) {
+                    sonucDiv.innerHTML = "<span class='text-danger'>Saatler getirilemedi.</span>";
+                    return;
+                }
+                const data = await resp.json();
+                if (data.length === 0) {
+                    sonucDiv.innerHTML = "Bu hizmet için uygun veteriner bulunamadı.";
+                    return;
+                }
+
+                let html = "";
+                data.forEach(vet => {
+                    html += `<div class="mb-2 border-bottom pb-2">
+                        <strong>${vet.veterinerAdSoyad}</strong> <span class="text-muted">(${vet.uzmanlikAlani})</span><br/>`;
+                    if (vet.bosSaatler.length === 0) {
+                        html += "<span class='text-danger'>Boş saat yok</span>";
+                    } else {
+                        vet.bosSaatler.forEach(saat => {
+                            html += `<button type="button" class="btn btn-sm btn-outline-success me-1 mb-1 slot-sec"
+                                data-vet="${vet.veterinerId}" data-tarih="${tarih}" data-saat="${saat}">${saat}</button>`;
+                        });
+                    }
+                    html += "</div>";
+                });
+                sonucDiv.innerHTML = html;
+
+                document.querySelectorAll(".slot-sec").forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        document.getElementById("veterinerSelect").value = this.dataset.vet;
+                        document.getElementById("tarihSaatInput").value = `${this.dataset.tarih}T${this.dataset.saat}`;
+                    });
+                });
+            } catch {
+                sonucDiv.innerHTML = "<span class='text-danger'>Bağlantı hatası oluştu.</span>";
+            }
+        });
+    </script>
 }

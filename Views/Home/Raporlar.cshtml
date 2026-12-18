@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Raporlar (REST API)";
+}
+
+<h2>Klinik Raporları (REST API)</h2>
+<hr />
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Hizmet Türüne Göre Randevu ve Ciro Raporu</div>
+            <div class="card-body">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Hizmet</th>
+                            <th>Randevu Sayısı</th>
+                            <th>Toplam Ciro</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ciroTabloBody">
+                        <tr><td colspan="3" class="text-muted">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Veteriner Hekimler Listesi</div>
+            <div class="card-body">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Ad Soyad</th>
+                            <th>Uzmanlık</th>
+                            <th>Müsaitlik</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vetTabloBody">
+                        <tr><td colspan="3" class="text-muted">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function raporlariYukle() {
+            const ciroResp = await fetch('/api/rapor/ciro');
+            const ciroBody = document.getElementById('ciroTabloBody');
+            if (ciroResp.ok) {
+                const ciroData = await ciroResp.json();
+                ciroBody.innerHTML = ciroData.length === 0
+                    ? '<tr><td colspan="3">Kayıt bulunamadı.</td></tr>'
+                    : ciroData.map(x => `<tr><td>${x.hizmetAdi}</td><td>${x.randevuSayisi}</td><td>${x.toplamCiro.toFixed(2)} TL</td></tr>`).join('');
+            } else {
+                ciroBody.innerHTML = '<tr><td colspan="3" class="text-danger">Veri alınamadı.</td></tr>';
+            }
+
+            const vetResp = await fetch('/api/rapor/veterinerler');
+            const vetBody = document.getElementById('vetTabloBody');
+            if (vetResp.ok) {
+                const vetData = await vetResp.json();
+                vetBody.innerHTML = vetData.length === 0
+                    ? '<tr><td colspan="3">Kayıt bulunamadı.</td></tr>'
+                    : vetData.map(v => `<tr><td>${v.adSoyad}</td><td>${v.uzmanlikAlani}</td><td>${v.musaitlik}</td></tr>`).join('');
+            } else {
+                vetBody.innerHTML = '<tr><td colspan="3" class="text-danger">Veri alınamadı.</td></tr>';
+            }
+        }
+        raporlariYukle();
+    </script>
+}

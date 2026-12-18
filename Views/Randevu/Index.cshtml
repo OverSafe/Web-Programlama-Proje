@@ -14,7 +14,7 @@
     <div class="alert alert-success">@TempData["Mesaj"]</div>
 }
 
-<table class="table table-bordered table-striped">
+<table class="table table-bordered table-striped align-middle">
     <thead>
         <tr>
             <th>Tarih / Saat</th>
@@ -24,10 +24,7 @@
             <th>Süre / Ücret</th>
             <th>Durum</th>
             <th>Muayene Notu</th>
-            @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
-            {
-                <th>İşlemler</th>
-            }
+            <th>İşlemler</th>
         </tr>
     </thead>
     <tbody>
@@ -54,23 +51,37 @@
                     }
                 </td>
                 <td>@(item.MuayeneNotu ?? "-")</td>
-                @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
-                {
-                    <td>
-                        <div class="d-flex gap-1 mb-1">
-                            <form asp-action="Onayla" asp-route-id="@item.Id" method="post">
+                <td>
+                    <div class="d-flex flex-wrap gap-1 mb-1">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">Detay</a>
+                        @if (User.IsInRole("Admin") || (!User.IsInRole("Veteriner") && item.Durum == "Bekliyor"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                        }
+                        @if (User.IsInRole("Admin") || !User.IsInRole("Veteriner"))
+                        {
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Randevuyu silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        }
+                        @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                        {
+                            <form asp-action="Onayla" asp-route-id="@item.Id" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-success">Onayla</button>
                             </form>
-                            <form asp-action="Reddet" asp-route-id="@item.Id" method="post">
+                            <form asp-action="Reddet" asp-route-id="@item.Id" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
                             </form>
-                        </div>
-                        <form asp-action="MuayeneNotuEkle" asp-route-id="@item.Id" method="post" class="input-group input-group-sm">
+                        }
+                    </div>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                    {
+                        <form asp-action="MuayeneNotuEkle" asp-route-id="@item.Id" method="post" class="input-group input-group-sm mt-1">
                             <input type="text" name="muayeneNotu" class="form-control" placeholder="Muayene notu..." value="@item.MuayeneNotu" />
                             <button type="submit" class="btn btn-outline-primary">Kaydet</button>
                         </form>
-                    </td>
-                }
+                    }
+                </td>
             </tr>
         }
     </tbody>
