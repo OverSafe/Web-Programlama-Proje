@@ -8,7 +8,7 @@
 Bu proje, Web Programlama dersi 2026-2027 Güz Dönemi proje ödevi kapsamında ASP.NET Core MVC kullanılarak geliştirilmiştir. Sistem; veteriner kliniklerinin sunduğu hizmetleri, veteriner hekimlerin uzmanlık alanları ve verebildikleri hizmetleri, müsaitlik saatlerini, evcil hayvanların aşı ve muayene geçmişini ve randevu süreçlerini yönetmektedir. Ayrıca yapay zekâ asistanlarının doğrudan veri sorgulayıp randevu oluşturabilmesi için yetkilendirme korumalı bir **MCP (Model Context Protocol)** sunucusu içermektedir.
 
 ## Kullanılan Teknolojiler
-- ASP.NET Core MVC (`net8.0`)
+- ASP.NET Core MVC (.NET 10 LTS)
 - Entity Framework Core (Code First, Migration, LINQ) & SQLite
 - ASP.NET Core Identity (Rol bazlı yetkilendirme: `Admin`, `Veteriner`, `Uye`)
 - Bootstrap 5 & jQuery Validation
