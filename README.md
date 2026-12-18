@@ -157,4 +157,4 @@ Uygulama `/mcp` adresi üzerinden yetkilendirme korumalı MCP sunucusu sunar.
 ![Randevu Al](screenshots/03_randevu_olustur.png)
 
 ### MCP Inspector Test Ekran Görüntüsü
-*(Teslim öncesi MCP Inspector arayüzünden `/mcp` bağlantısı ve `asi_takvimi` / `randevu_olustur` araç çağrısının ekran görüntüsünü alıp bu bölüme ekleyiniz.)*
+![MCP Inspector](screenshots/04_mcp_inspector.png)
